@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c21">
+  <meta name="description" content="A tiny Christmas Eve photography game about making one last memory.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%2315262b'/%3E%3Cpath d='M24 7v34M7 24h34m-29-12 24 24M36 12 12 36' stroke='%23ffd79b' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <title>Last Photo Before Christmas</title>
+  <script type="importmap">
+    {"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}
+  </script>
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./" aria-label="Last Photo Before Christmas home"><span aria-hidden="true">✴</span> NORTHLIGHT <small>PHOTO STUDIO</small></a>
+    <div class="top-actions">
+      <button id="credits-button" class="top-button" type="button">Made with Meshy</button>
+      <button id="mute" class="top-button" type="button" aria-pressed="false">Sound on</button>
+    </div>
+  </header>
+  <main>
+    <div class="heading">
+      <div>
+        <p class="eyebrow"><span class="lamp"></span> CHRISTMAS EVE <span class="divider">/</span> THE LAST SHIFT</p>
+        <h1>Last Photo <em>Before Christmas</em></h1>
+      </div>
+      <span class="edition">WISH Nº 05 <b>✦</b> NORTH POLE</span>
+    </div>
+    <div class="game">
+      <section id="stage" class="stage" tabindex="-1" aria-label="3D booth and viewfinder">
+        <div id="scene" class="scene" aria-hidden="true"></div>
+        <div id="finder" class="finder" hidden aria-hidden="true">
+          <i></i><i></i><i></i><i></i><span class="focus-mark">+</span>
+          <span id="view-label" class="view-label">◉ LIVE VIEW</span>
+          <span class="view-focal">35 MM <b>·</b> ISO 400</span>
+        </div>
+        <div id="flash" class="flash" aria-hidden="true"></div>
+        <div id="shutter-vignette" class="shutter-vignette" aria-hidden="true"></div>
+        <div id="guest-bubble" class="guest-bubble" aria-hidden="true" hidden></div>
+        <div id="countdown" class="countdown" aria-live="polite" hidden></div>
+        <div id="family-marker" class="family-marker" aria-hidden="true" hidden>◆ <span>Your mark</span></div>
+        <div id="end-card" class="end-card" hidden>
+          <p class="eyebrow">THE LAST FRAME &nbsp; ✦ &nbsp; CHRISTMAS EVE</p>
+          <h2>Merry Christmas, <em>Dad.</em></h2>
+          <p>You can hear the timer click in the quiet.</p>
+        </div>
+        <div id="intro" class="intro">
+          <div class="intro-card">
+            <p class="eyebrow">✦ &nbsp; ONE NIGHT ONLY &nbsp; ✦</p>
+            <h2>Hold on to<br><em>one last moment.</em></h2>
+            <p>It’s closing time at the Christmas Eve photo booth. Four visitors are waiting. Then there’s one more knock at the door.</p>
+            <button class="primary" id="start" type="button" disabled>Open the booth <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <p id="webgl-error" class="stage-error" hidden>This booth needs WebGL. Try a browser with hardware acceleration enabled.</p>
+      </section>
+      <aside class="console" aria-label="Photo controls">
+        <div class="panel-top"><p id="chapter" class="eyebrow">THE GUEST BOOK</p><span id="frame-number">00 / 05</span></div>
+        <h2 id="visitor-name">Tonight’s last photos</h2>
+        <p id="wish" class="wish">“The things we’ll want to remember are the little things.”</p>
+        <div id="request-tags" class="request-tags"></div>
+        <div id="standby" class="standby">
+          <span aria-hidden="true">✦</span>
+          <p>Make the frame feel right.<br>Catch the smile.<br>Keep the memory.</p>
+        </div>
+        <div id="controls" hidden>
+          <div class="framing">
+            <label for="pan"><span>Framing <kbd>←</kbd><kbd>→</kbd></span><output id="pan-value">Center</output></label>
+            <input id="pan" aria-label="Camera framing" type="range" min="-100" max="100" value="0" step="5">
+            <label for="zoom"><span>Lens <kbd>−</kbd><kbd>+</kbd></span><output id="zoom-value">Normal</output></label>
+            <input id="zoom" aria-label="Camera zoom" type="range" min="0" max="100" value="45" step="5">
+          </div>
+          <div class="options">
+            <label>Prop
+              <select id="prop"><option value="none">None</option><option value="gift">Red gift</option><option value="snowman">Snowman</option><option value="lantern">Lantern</option></select>
+            </label>
+            <label>Light
+              <select id="light"><option value="amber">Amber</option><option value="rose">Rose</option><option value="moon">Moonlight</option></select>
+            </label>
+          </div>
+          <div id="timing" class="timing">
+            <div class="meter-label"><span>Smile meter</span><span id="meter-hint">Hit the gold band</span></div>
+            <div class="meter" aria-hidden="true"><i id="sweet-spot"></i><i id="meter-needle"></i></div>
+          </div>
+        </div>
+        <p id="keeper-hint" class="keeper-hint" hidden>Hold the <kbd>arrow keys</kbd> or drag on the snow to move. Stand right beside Dad on the gold mark when the timer goes off.</p>
+        <div id="result" class="result" aria-live="polite" hidden></div>
+        <div class="panel-actions">
+          <button id="shutter" class="primary" type="button" hidden>Take photo <kbd>SPACE</kbd></button>
+          <button id="next" class="primary" type="button" hidden>Next visitor <span aria-hidden="true">→</span></button>
+          <button id="retry" class="quiet" type="button" hidden>Retake photo</button>
+        </div>
+      </aside>
+    </div>
+    <section class="gallery" aria-labelledby="gallery-title">
+      <div class="gallery-heading">
+        <div><p class="eyebrow">THE PRINT WALL</p><h2 id="gallery-title">Little <em>keepsakes</em></h2></div>
+        <p id="gallery-progress">0 / 5 photographs</p>
+      </div>
+      <ol id="prints" class="prints"></ol>
+    </section>
+    <footer><span>✦ &nbsp; MADE FOR MESHY’S <strong>#SOMEONESSANTA</strong></span><span>CHRISTMAS EVE &nbsp; · &nbsp; WISH 05</span></footer>
+  </main>
+  <dialog id="credits">
+    <button id="close-credits" class="close" type="button" aria-label="Close credits">×</button>
+    <p class="eyebrow">THE MODEL WORKSHOP</p>
+    <h2>Made with <em>Meshy</em></h2>
+    <p id="model-note">This preview uses procedural stand-ins. Model links will appear here when the Meshy originals are installed.</p>
+    <ul id="model-credits"></ul>
+    <p>Built for <a href="https://www.meshy.ai/events/someones-santa?wish=5" target="_blank" rel="noopener">#SomeonesSanta · Wish #5</a>.</p>
+  </dialog>
+  <noscript><p class="stage-error">Enable JavaScript to open the booth.</p></noscript>
+</body>
+</html>
