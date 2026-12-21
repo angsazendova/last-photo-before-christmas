@@ -101,6 +101,9 @@ try {
   await cdp('Page.navigate', {url});
   await ui.waitFor('#start:enabled');
   await ui.waitFor('canvas');
+  await eventually(() => ui.get(`['camera', 'lantern'].every(id => performance.getEntriesByName(
+    new URL('./assets/models/' + id + '.glb', location.href).href
+  ).some(entry => entry.responseStatus === 200))`), 'both Meshy GLBs loaded over HTTP');
   await ui.screenshot('title');
   await ui.click('#mute');
   assert.equal(await ui.get("document.querySelector('#mute').getAttribute('aria-pressed')"), 'true');
@@ -184,12 +187,19 @@ try {
   await ui.click('#credits-button');
   await ui.waitFor('#credits[open]');
   assert.match(await ui.get("document.querySelector('#model-credits').textContent"), /pending/);
+  assert.deepEqual(await ui.get(`Array.from(document.querySelectorAll('#model-credits a[download]'), link =>
+    [link.textContent, link.getAttribute('download')])`), [
+    ['Vintage Studio Camera on Tripod', 'camera.glb'],
+    ['Gilded Lotus Lantern', 'lantern.glb'],
+  ]);
+  assert.equal(await ui.get("document.querySelector('#model-note a[href*=\"creativecommons.org\"]').textContent"), 'CC BY 4.0');
   await ui.click('#close-credits');
   await ui.click('#next');
   assert.equal(await ui.get("document.querySelectorAll('.polaroid').length"), 0);
   console.log('Desktop: four guests, star scoring, developing prints, failed and successful keyboard-steered 10-second timer, five-print recap, credits, mute and replay OK');
 
   const mobileTab = await fetch(host + '/json/new?about:blank', {method: 'PUT'}).then(r => r.json());
+  await cdp('Page.navigate', {url:'about:blank'});
   const mobileCdp = await connect(mobileTab.webSocketDebuggerUrl);
   const mobile = await setup(mobileCdp);
   await mobileCdp('Emulation.setDeviceMetricsOverride', {width:390,height:844,deviceScaleFactor:1,mobile:true});
@@ -210,8 +220,16 @@ try {
   }
   await tap('#shutter:enabled');
   await mobile.waitFor('#family-marker');
-  await eventually(() => mobile.get("!!document.querySelector('#family-marker').style.left"), 'projected touch target');
-  await delay(450);
+  await mobile.get(`new Promise(resolve => {
+    const marker = document.querySelector('#family-marker');
+    let last;
+    function settle() {
+      const x = parseFloat(marker.style.left);
+      if (Math.abs(x - last) < .02) resolve(true);
+      else { last = x; requestAnimationFrame(settle); }
+    }
+    requestAnimationFrame(settle);
+  })`);
   const drag = await mobile.get(`(() => {
     const stage = document.querySelector('#stage');
     stage.scrollIntoView({block:'center'});

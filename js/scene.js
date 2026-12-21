@@ -237,7 +237,7 @@ export function createBooth(container) {
   }, 0, -1.75);
   boothSign(scene);
   asset(scene, 'tree', tree, -2.62, .13, .12);
-  asset(scene, 'camera', makeCamera, 3.31, .86, .09).slot.rotation.y = -.58;
+  asset(scene, 'camera', makeCamera, 3.10, .42, .09).slot.rotation.y = -.58;
   const marker = cylinder(scene, surface('#e7c28b', .54), familyMark.x, .161, familyMark.z, .31, .008);
   marker.scale.z *= .81;
   marker.visible = false;
@@ -245,7 +245,7 @@ export function createBooth(container) {
   const props = {
     gift: asset(scene, 'gift', gift, -.90, .51, .13).slot,
     snowman: asset(scene, 'snowman', snowman, 1.08, .38, .13).slot,
-    lantern: asset(scene, 'lantern', lantern, 1.08, .40, .13).slot,
+    lantern: asset(scene, 'lantern', lantern, 1.35, .48, .13).slot,
   };
   const visitors = {
     pip: asset(scene, 'pip', person, 0, 0, .15),
